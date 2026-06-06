@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PPL">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Logan's PPL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface2: #1e1e1e;
+  --border: #2a2a2a;
+  --border2: #383838;
+  --text: #f0f0f0;
+  --text2: #888;
+  --text3: #555;
+  --accent: #c8f060;
+  --accent-dim: rgba(200,240,96,0.12);
+  --red: #ff5555;
+  --amber: #ffaa33;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* Layout */
+#app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+#header {
+  padding: env(safe-area-inset-top, 16px) 16px 0;
+  padding-top: max(env(safe-area-inset-top), 16px);
+  flex-shrink: 0;
+}
+#nav {
+  display: flex;
+  gap: 6px;
+  padding: 12px 16px;
+  flex-shrink: 0;
+  background: var(--bg);
+}
+#content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 16px;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 16px);
+}
+
+/* Header */
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.app-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.app-title span { color: var(--accent); }
+.week-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.week-btn {
+  width: 30px; height: 30px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text2);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s;
+}
+.week-btn:active { background: var(--surface2); }
+.week-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text2);
+  min-width: 54px;
+  text-align: center;
+}
+
+/* Nav tabs */
+.nav-tab {
+  flex: 1;
+  padding: 9px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text2);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .15s;
+  text-align: center;
+}
+.nav-tab.active {
+  background: var(--accent);
+  color: #0a0a0a;
+  border-color: var(--accent);
+}
+.nav-tab:active { opacity: .8; }
+
+/* Section labels */
+.section-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin: 20px 0 10px;
+}
+.section-label:first-child { margin-top: 16px; }
+
+/* Exercise card */
+.ex-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 10px;
+  transition: border-color .2s;
+}
+.ex-card.done { border-color: var(--accent); }
+.ex-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+.ex-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--text);
+  line-height: 1.2;
+}
+.ex-scheme {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: .04em;
+  white-space: nowrap;
+  background: var(--accent-dim);
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+.ex-note {
+  font-size: 12px;
+  color: var(--text3);
+  margin-bottom: 12px;
+  font-style: italic;
+}
+
+/* Sets table */
+.sets-head {
+  display: grid;
+  grid-template-columns: 28px 1fr 1fr 72px;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.sets-head span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  text-align: center;
+}
+.set-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 1fr 72px;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.set-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text3);
+  text-align: center;
+}
+.set-input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+  padding: 10px 4px;
+  width: 100%;
+  -webkit-appearance: none;
+  transition: border-color .15s;
+}
+.set-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: rgba(200,240,96,0.05);
+}
+.set-input::placeholder { color: var(--text3); }
+.prev-cell {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text3);
+  font-family: 'Barlow Condensed', sans-serif;
+  letter-spacing: .02em;
+}
+.prev-cell.has-pr { color: var(--amber); }
+
+/* Done button */
+.done-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .15s;
+}
+.done-btn:active { opacity: .7; }
+.done-btn.done {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Progress view */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 10px;
+  text-align: center;
+}
+.stat-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  display: block;
+}
+.stat-lbl {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-weight: 500;
+  margin-top: 2px;
+  display: block;
+}
+
+/* Log table */
+.log-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.log-table { width: 100%; border-collapse: collapse; }
+.log-table th {
+  padding: 8px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  text-align: left;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+.log-table th:last-child { text-align: right; }
+.log-table td {
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+.log-table td:last-child { text-align: right; font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 600; }
+.log-table tr:last-child td { border-bottom: none; }
+.pr-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  background: rgba(255,170,51,0.15);
+  color: var(--amber);
+  border-radius: 4px;
+  padding: 2px 5px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.day-tag {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: 'Barlow Condensed', sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-left: 4px;
+}
+
+.empty-msg {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--text3);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px;
+  letter-spacing: .04em;
+}
+.empty-msg svg { display: block; margin: 0 auto 12px; opacity: .3; }
+
+/* Day summary bar */
+.day-summary {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+  padding: 8px 0;
+}
+.day-chip {
+  font-size: 11px;
+  color: var(--text3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-family: 'Barlow Condensed', sans-serif;
+  letter-spacing: .04em;
+  font-weight: 600;
+}
+.day-chip.active { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div class="header-row">
+      <div class="app-title">Logan's <span>PPL</span></div>
+      <div class="week-ctrl">
+        <button class="week-btn" onclick="changeWeek(-1)">‹</button>
+        <span class="week-label" id="wk-label">Week 1</span>
+        <button class="week-btn" onclick="changeWeek(1)">›</button>
+      </div>
+    </div>
+  </div>
+  <div id="nav">
+    <button class="nav-tab active" onclick="switchTab('push')">Push</button>
+    <button class="nav-tab" onclick="switchTab('pull')">Pull</button>
+    <button class="nav-tab" onclick="switchTab('legs')">Legs</button>
+    <button class="nav-tab" onclick="switchTab('progress')">Stats</button>
+  </div>
+  <div id="content"></div>
+</div>
+
+<script>
+const P = {
+  push: {
+    title: "Push", sub: "Chest · Shoulders · Tris",
+    groups: [
+      { name: "Compound", exercises: [
+        { id:"bp",   name:"Barbell Bench Press",   sets:4, reps:"6–8",    note:"Control the descent, pause at chest" },
+        { id:"ohp",  name:"Overhead Press",         sets:3, reps:"6–8",    note:"Strict — no leg drive" }
+      ]},
+      { name: "Accessory", exercises: [
+        { id:"incdb",  name:"Incline DB Press",         sets:3, reps:"8–10"  },
+        { id:"latrl",  name:"Lateral Raises",            sets:3, reps:"12–15" },
+        { id:"cgbp",   name:"Close-Grip Bench",          sets:3, reps:"8–10"  },
+        { id:"tride",  name:"Overhead Tricep Ext.",       sets:3, reps:"10–12" }
+      ]}
+    ]
+  },
+  pull: {
+    title: "Pull", sub: "Back · Biceps · Rear Delts",
+    groups: [
+      { name: "Compound", exercises: [
+        { id:"rdl",   name:"Romanian Deadlift",   sets:4, reps:"5–6",    note:"Hip hinge — feel the hamstrings load" },
+        { id:"bbrow", name:"Barbell Row",          sets:4, reps:"6–8",    note:"Chest to pad, drive elbows back" }
+      ]},
+      { name: "Accessory", exercises: [
+        { id:"pu",       name:"Pull-Ups / Weighted",    sets:3, reps:"6–10"  },
+        { id:"cabrow",   name:"Cable Row",               sets:3, reps:"10–12" },
+        { id:"facepull", name:"Face Pulls",              sets:3, reps:"15–20", note:"Shoulder health — don't skip" },
+        { id:"bbcurl",   name:"Barbell Curl",            sets:3, reps:"8–10"  }
+      ]}
+    ]
+  },
+  legs: {
+    title: "Legs", sub: "Quads · Glutes · Hams",
+    groups: [
+      { name: "Compound", exercises: [
+        { id:"sq",    name:"Barbell Squat",           sets:4, reps:"5–6",    note:"Brace hard, knees track toes" },
+        { id:"bss",   name:"Bulgarian Split Squat",   sets:3, reps:"8–10ea", note:"Unilateral — don't skip these" }
+      ]},
+      { name: "Accessory", exercises: [
+        { id:"legpr",   name:"Leg Press",              sets:3, reps:"10–12" },
+        { id:"legcurl", name:"Leg Curl",                sets:3, reps:"10–12" },
+        { id:"calf",    name:"Standing Calf Raise",    sets:4, reps:"12–15" },
+        { id:"abwhl",   name:"Ab Wheel / Plank",       sets:3, reps:"10 / 45s" }
+      ]}
+    ]
+  }
+};
+
+let week = 1;
+let tab = 'push';
+let db = {};
+
+try { db = JSON.parse(localStorage.getItem('lppl_v2') || '{}'); } catch(e) {}
+function save() { try { localStorage.setItem('lppl_v2', JSON.stringify(db)); } catch(e) {} }
+
+function key(w, id, s, field) { return `${w}:${id}:${s}:${field}`; }
+function getPrev(id, s, field) {
+  for (let w = week - 1; w >= 1; w--) {
+    const v = db[key(w, id, s, field)];
+    if (v !== undefined && v !== '') return v;
+  }
+  return null;
+}
+
+function changeWeek(d) {
+  const n = week + d;
+  if (n < 1) return;
+  week = n;
+  document.getElementById('wk-label').textContent = `Week ${week}`;
+  render();
+}
+
+function switchTab(t) {
+  tab = t;
+  document.querySelectorAll('.nav-tab').forEach((el, i) => {
+    el.classList.toggle('active', ['push','pull','legs','progress'][i] === t);
+  });
+  render();
+}
+
+function render() {
+  const c = document.getElementById('content');
+  if (tab === 'progress') { c.innerHTML = renderProgress(); return; }
+  const prog = P[tab];
+  let h = `<p style="font-size:13px;color:var(--text3);padding:14px 0 4px;font-family:'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;font-weight:600">${prog.sub}</p>`;
+  for (const g of prog.groups) {
+    h += `<div class="section-label">${g.name}</div>`;
+    for (const ex of g.exercises) {
+      const doneKey = `${week}:${ex.id}:done`;
+      const isDone = !!db[doneKey];
+      h += `<div class="ex-card${isDone?' done':''}">
+        <div class="ex-top">
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-scheme">${ex.sets}×${ex.reps}</div>
+        </div>
+        ${ex.note ? `<div class="ex-note">${ex.note}</div>` : ''}
+        <div class="sets-head">
+          <span></span><span>Weight</span><span>Reps</span><span>Last wk</span>
+        </div>`;
+      for (let s = 1; s <= ex.sets; s++) {
+        const wv = db[key(week, ex.id, s, 'w')] || '';
+        const rv = db[key(week, ex.id, s, 'r')] || '';
+        const pw = getPrev(ex.id, s, 'w');
+        const pr = getPrev(ex.id, s, 'r');
+        const isPR = pw && wv && parseFloat(wv) > parseFloat(pw);
+        const prevStr = pw ? `${pw}×${pr||'?'}` : '—';
+        h += `<div class="set-row">
+          <div class="set-num">${s}</div>
+          <input class="set-input" type="number" inputmode="decimal" placeholder="lb" value="${wv}"
+            onchange="log('${ex.id}',${s},'w',this.value)">
+          <input class="set-input" type="number" inputmode="numeric" placeholder="reps" value="${rv}"
+            onchange="log('${ex.id}',${s},'r',this.value)">
+          <div class="prev-cell${isPR?' has-pr':''}">${prevStr}${isPR?'🔺':''}</div>
+        </div>`;
+      }
+      h += `<button class="done-btn${isDone?' done':''}" onclick="toggleDone('${ex.id}')">
+        ${isDone ? '✓ Done' : 'Mark Complete'}
+      </button></div>`;
+    }
+  }
+  c.innerHTML = h;
+}
+
+function log(id, s, field, val) {
+  db[key(week, id, s, field)] = val;
+  save();
+}
+
+function toggleDone(id) {
+  const k = `${week}:${id}:done`;
+  db[k] = !db[k];
+  save();
+  render();
+}
+
+function renderProgress() {
+  let sets = 0, reps = 0, prs = 0;
+  let rows = '';
+  for (const [dayKey, day] of Object.entries(P)) {
+    for (const g of day.groups) {
+      for (const ex of g.exercises) {
+        let topW = 0, topR = 0;
+        for (let s = 1; s <= ex.sets; s++) {
+          const w = parseFloat(db[key(week, ex.id, s, 'w')]) || 0;
+          const r = parseInt(db[key(week, ex.id, s, 'r')]) || 0;
+          if (w) { sets++; reps += r; topW = Math.max(topW, w); topR = Math.max(topR, r); }
+          const pw = getPrev(ex.id, s, 'w');
+          if (pw && w && w > parseFloat(pw)) prs++;
+        }
+        if (topW > 0) {
+          rows += `<tr><td>${ex.name}<span class="day-tag">${day.title}</span></td>
+            <td>${topW} × ${topR}</td></tr>`;
+        }
+      }
+    }
+  }
+  const empty = `<div class="empty-msg">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M6 4v6a6 6 0 0012 0V4M4 4h16"/>
+    </svg>
+    No sets logged for week ${week} yet.
+  </div>`;
+  return `
+    <div class="stats-row">
+      <div class="stat-box"><span class="stat-val">${sets}</span><span class="stat-lbl">Sets</span></div>
+      <div class="stat-box"><span class="stat-val">${reps}</span><span class="stat-lbl">Reps</span></div>
+      <div class="stat-box"><span class="stat-val">${prs}</span><span class="stat-lbl">PRs</span></div>
+    </div>
+    ${rows ? `<div class="log-wrap"><table class="log-table">
+      <thead><tr><th>Exercise</th><th>Top set</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>` : empty}`;
+}
+
+render();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
